@@ -12,9 +12,10 @@
 
   <div>
     <div class="sec">Administration</div>
-    <button class="lk" aria-expanded="{{ request()->is('admin/users*') || request()->is('admin/departements*') ? 'true' : 'false' }}" aria-controls="m2" data-toggle><svg class="i" aria-hidden="true"><use href="#shield"/></svg><span>Administration</span><svg class="i chev" aria-hidden="true"><use href="#down"/></svg></button>
-    <div class="sub {{ request()->is('admin/users*') || request()->is('admin/departements*') ? 'open' : '' }}" id="m2">
+    <button class="lk" aria-expanded="{{ request()->is('admin/users*') || request()->is('admin/journal*') ? 'true' : 'false' }}" aria-controls="m2" data-toggle><svg class="i" aria-hidden="true"><use href="#shield"/></svg><span>Administration</span><svg class="i chev" aria-hidden="true"><use href="#down"/></svg></button>
+    <div class="sub {{ request()->is('admin/users*') || request()->is('admin/journal*') ? 'open' : '' }}" id="m2">
     <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'on' : '' }}">Utilisateurs</a>
+    <a href="{{ route('admin.journal.index') }}" class="{{ request()->routeIs('admin.journal.*') ? 'on' : '' }}">Journal d'activité</a>
     </div>
 
     <div class="sec">Gestion académique</div>

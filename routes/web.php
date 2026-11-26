@@ -7,10 +7,21 @@ use App\Http\Controllers\Admin\DepartementController;
 use App\Http\Controllers\Admin\FiliereController;
 use App\Http\Controllers\Admin\NiveauController;
 use App\Http\Controllers\Admin\AnneeAcademiqueController;
-
+use App\Http\Controllers\Admin\JournalAccesController;
+use App\Models\AnneeAcademique;
+use App\Models\Departement;
+use App\Models\Filiere;
+use App\Models\Niveau;
 
 Route::get('/', function () {
-    return view('dashboard');
+    // $anneeActive = AnneeAcademique::active();
+    $stats = [
+        'departements' => Departement::count(),
+        'filieres' => Filiere::count(),
+        'niveaux' => Niveau::count(),
+        'annees' => AnneeAcademique::count(),
+    ];
+    return view('dashboard', ['anneeActive' => null, 'stats' => $stats]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -20,23 +31,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // --- ROUTES ADMIN ---
-    // On ajoute le préfixe d'URL 'admin' et le préfixe de nom 'admin.'
     Route::prefix('admin')->name('admin.')->group(function () {
+        // Gestion des utilisateurs
         Route::resource('users', UserController::class);
         
-        // Tu pourras ajouter tes autres routes ici plus tard :
-        // Route::resource('departements', DepartementController::class);
-        // Route::resource('filieres', FiliereController::class);
-        // etc.
+        // Gestion des référentiels
+        Route::resource('departements', DepartementController::class);
+        Route::resource('filieres', FiliereController::class);
+        Route::resource('niveaux', NiveauController::class);
+        Route::resource('annees', AnneeAcademiqueController::class);
+        
+        // Journal d'accès
+        Route::get('journal', [JournalAccesController::class, 'index'])->name('journal.index');
     });
 });
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('users', UserController::class);
-    
-    // Les nouveaux CRUD
-    Route::resource('departements', DepartementController::class);
-    Route::resource('filieres', FiliereController::class);
-    Route::resource('niveaux', NiveauController::class);
-    Route::resource('annees', AnneeAcademiqueController::class); 
-});
+
 require __DIR__.'/auth.php';

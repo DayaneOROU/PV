@@ -10,12 +10,13 @@ class AnneeAcademiqueSeeder extends Seeder
     public function run(): void
     {
         $annees = [];
-        
-        // On boucle de 2012 à 2025
-        for ($annee = 2012; $annee <= 2027; $annee++) {
+        $anneeFin = 2027;
+
+        for ($annee = 2012; $annee <= $anneeFin; $annee++) {
             $anneeSuivante = $annee + 1;
             $annees[] = [
                 'libelle' => $annee . '-' . $anneeSuivante,
+                'est_active' => $annee === $anneeFin,
                 'created_at' => now(),
                 'updated_at' => now(),
             ];

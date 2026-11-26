@@ -11,7 +11,14 @@ class FiliereController extends Controller
 {
     public function index() {
         $filieres = Filiere::with('departement')->get();
-        return view('admin.filieres.index', compact('filieres'));
+        $departements = Departement::withCount('filieres')->get();
+        $stats = [
+            'total' => $filieres->count(),
+            'departements' => $departements->filter(fn($d) => $d->filieres_count > 0)->count(),
+            'with_code' => $filieres->whereNotNull('code')->where('code', '!=', '')->count(),
+            'derniere' => $filieres->sortByDesc('created_at')->first(),
+        ];
+        return view('admin.filieres.index', compact('filieres', 'departements', 'stats'));
     }
 
     public function create() {

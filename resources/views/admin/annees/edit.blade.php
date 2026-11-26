@@ -29,6 +29,14 @@
                     @error('libelle') <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p> @enderror
                 </div>
 
+                <div class="form-group" style="margin-top: 24px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" name="est_active" value="1" id="est_active" style="width: 18px; height: 18px; accent-color: var(--pri);" {{ old('est_active', $annee->est_active) ? 'checked' : '' }}>
+                        <span style="font-weight: 600; color: #334155; font-size: 14px;">Définir comme année active par défaut</span>
+                    </label>
+                    <small style="color: var(--mut); font-size: 12px; margin-left: 28px; display: block; margin-top: 4px;">Activer cette année désactivera automatiquement les autres sessions.</small>
+                </div>
+
                 <div style="display: flex; align-items: center; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--bd);">
                     <button type="submit" class="btn-pri btn-warn">
                         <svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>

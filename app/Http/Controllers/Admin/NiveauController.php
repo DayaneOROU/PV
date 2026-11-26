@@ -10,7 +10,12 @@ class NiveauController extends Controller
 {
     public function index() {
         $niveaux = Niveau::orderBy('ordre')->get();
-        return view('admin.niveaux.index', compact('niveaux'));
+        $stats = [
+            'total' => $niveaux->count(),
+            'max_ordre' => $niveaux->max('ordre') ?? 0,
+            'dernier' => $niveaux->sortByDesc('created_at')->first(),
+        ];
+        return view('admin.niveaux.index', compact('niveaux', 'stats'));
     }
 
     public function create() { 
