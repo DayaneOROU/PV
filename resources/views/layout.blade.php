@@ -8,6 +8,8 @@
 
     <title>@yield('title', 'ENEAM - Gestion des PV')</title>
 
+    <link rel="icon" type="image/png" href="{{ asset('eneam.webp') }}">
+
     {{-- SCRIPTS & STYLES VITE (Tailwind) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
