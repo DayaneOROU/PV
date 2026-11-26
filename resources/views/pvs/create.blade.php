@@ -101,11 +101,7 @@
                 </div>
 
                 <!-- Upload PDF -->
-                <div style="margin-bottom: 2rem;">
-                    <label style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Fichier du PV (PDF uniquement) *</label>
-                    <input type="file" name="fichier_pdf" accept=".pdf" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; background: #fafafa;" required>
-                </div>
-
+                    <x-file-upload name="fichier_pdf" label="Fichier du PV (PDF uniquement)" required />
                 <!-- Boutons d'action -->
                 <div style="display: flex; justify-content: flex-end; gap: 1rem;">
                     <a href="{{ route('pvs.index') }}" style="padding: 0.5rem 1rem; text-decoration: none; color: #4b5563; font-weight: bold; border: 1px solid #ccc; border-radius: 4px;">
