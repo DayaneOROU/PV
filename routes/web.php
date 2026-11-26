@@ -14,14 +14,14 @@ use App\Models\Filiere;
 use App\Models\Niveau;
 
 Route::get('/', function () {
-    // $anneeActive = AnneeAcademique::active();
+    $anneeActive = AnneeAcademique::active();
     $stats = [
         'departements' => Departement::count(),
         'filieres' => Filiere::count(),
         'niveaux' => Niveau::count(),
         'annees' => AnneeAcademique::count(),
     ];
-    return view('dashboard', ['anneeActive' => null, 'stats' => $stats]);
+    return view('dashboard', compact('anneeActive', 'stats'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

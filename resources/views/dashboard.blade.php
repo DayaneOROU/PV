@@ -1,5 +1,4 @@
 @extends('layout')
-
 @section('title', 'Tableau de bord - ENEAM')
 @section('heading', 'Tableau de bord')
 @section('subheading', 'Plateforme de gestion académique et des procès-verbaux')

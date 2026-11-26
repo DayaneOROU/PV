@@ -25,7 +25,7 @@ class AnneeAcademique extends Model
 
     public static function active(): ?self
     {
-        return static::active()->first();
+        return static::where('est_active', true)->first();
     }
 
     public function pvs()
