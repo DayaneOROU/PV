@@ -23,10 +23,20 @@
             <form action="{{ route('admin.niveaux.store') }}" method="POST">
                 @csrf
 
-                <div class="form-group">
-                    <label class="form-label" for="nom">Nom du niveau <span style="color: #ef4444;">*</span></label>
-                    <input type="text" id="nom" name="nom" value="{{ old('nom') }}" class="form-control-custom" placeholder="ex: Licence 1 (L1)" required>
-                    @error('nom') <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p> @enderror
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="code">Code court <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="code" name="code" value="{{ old('code') }}" class="form-control-custom" placeholder="ex: L1, M2" required autofocus>
+                        <small style="color: var(--mut); font-size: 12px; margin-top: 4px; display: block;">Abréviation usuelle</small>
+                        @error('code') <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="nom">Nom complet <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="nom" name="nom" value="{{ old('nom') }}" class="form-control-custom" placeholder="ex: Licence 1, Master 2" required>
+                        <small style="color: var(--mut); font-size: 12px; margin-top: 4px; display: block;">Intitulé officiel</small>
+                        @error('nom') <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
                 <div class="form-group">

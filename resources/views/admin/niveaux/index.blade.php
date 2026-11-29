@@ -69,20 +69,31 @@
             <table class="table-custom" id="tableNiveaux">
                 <thead>
                     <tr>
-                        <th style="width: 120px;">Ordre</th>
-                        <th>Nom du Niveau</th>
+                        <th style="width: 100px;">Ordre</th>
+                        <th style="width: 120px;">Code</th>
+                        <th>Nom complet du Niveau</th>
                         <th style="text-align: right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($niveaux as $niveau)
-                    <tr data-nom="{{ strtolower($niveau->nom) }}">
+                    <tr data-nom="{{ strtolower($niveau->nom . ' ' . $niveau->code) }}">
                         <td>
                             <span class="badge-pill" style="font-weight: 700; background: #e2e8f0; color: #334155; border-color: #cbd5e1;">
                                 Rang {{ $niveau->ordre }}
                             </span>
                         </td>
-                        <td style="font-weight: 600; color: #1e293b; font-size: 15px;">{{ $niveau->nom }}</td>
+                        <td>
+                            <span class="badge-pill" style="background: var(--soft); color: var(--pri); font-weight: 600;">
+                                {{ $niveau->code }}
+                            </span>
+                        </td>
+                        <td style="font-weight: 600; color: #1e293b; font-size: 15px;">
+                            <div style="display: inline-flex; align-items: center; gap: 8px;">
+                                <svg class="i" style="color: var(--pri);" aria-hidden="true"><use href="#cap"/></svg>
+                                <span>{{ $niveau->nom }}</span>
+                            </div>
+                        </td>
                         <td style="text-align: right;">
                             <div style="display: inline-flex; gap: 8px; justify-content: flex-end;">
                                 <a href="{{ route('admin.niveaux.edit', $niveau) }}" class="btn-action" title="Modifier"><svg class="i" aria-hidden="true"><use href="#edit"/></svg></a>
@@ -95,7 +106,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="3">
+                        <td colspan="4">
                             <div class="empty-state">
                                 <svg class="i" aria-hidden="true"><use href="#cap"/></svg>
                                 <h4>Aucun niveau trouvé</h4>

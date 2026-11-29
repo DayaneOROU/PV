@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Niveau extends Model
 {
-    protected $fillable = ['code', 'ordre'];
+    protected $fillable = ['code', 'nom', 'ordre'];
 
     public function pvs()
     {

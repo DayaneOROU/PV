@@ -39,10 +39,29 @@
                     <label class="form-label" for="role_id">Rôle attribué <span style="color: #ef4444;">*</span></label>
                     <select id="role_id" name="role_id" class="form-control-custom" required>
                         @foreach($roles as $role)
-                            <option value="{{ $role->id }}" @selected(old('role_id', $user->role_id) == $role->id)>{{ $role->nom }}</option>
+                            <option value="{{ $role->id }}" data-code="{{ strtolower($role->code) }}" @selected(old('role_id', $user->role_id) == $role->id)>{{ $role->nom }}</option>
                         @endforeach
                     </select>
                     @error('role_id') <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p> @enderror
+                </div>
+
+                {{-- CHAMP DEPARTEMENT CONDITIONNEL POUR CHEF DE DEPARTEMENT --}}
+                <div class="form-group" id="group-departement" style="display: none; background: #f8fafc; border: 1.5px dashed var(--bd); padding: 16px; border-radius: 12px;">
+                    <label class="form-label" for="departement_id" style="color: var(--pri);">
+                        Département académique assigné <span style="color: #ef4444;">*</span>
+                    </label>
+                    <select id="departement_id" name="departement_id" class="form-control-custom">
+                        <option value="">-- Sélectionner le département --</option>
+                        @foreach($departements as $dept)
+                            <option value="{{ $dept->id }}" @selected(old('departement_id', $user->departement_id) == $dept->id)>
+                                {{ $dept->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <small style="color: var(--mut); font-size: 12px; margin-top: 6px; display: block;">
+                        💡 Le Chef de Département aura la visibilité restreinte aux PV et délibérations de ce département.
+                    </small>
+                    @error('departement_id') <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p> @enderror
                 </div>
 
                 <div style="background: #f8fafc; border: 1px dashed var(--bd); padding: 18px; border-radius: 12px; margin-top: 24px;">
@@ -74,4 +93,31 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.getElementById('role_id');
+    const deptGroup = document.getElementById('group-departement');
+    const deptSelect = document.getElementById('departement_id');
+
+    function toggleDepartement() {
+        const selectedOption = roleSelect.options[roleSelect.selectedIndex];
+        const code = selectedOption ? (selectedOption.dataset.code || '').toLowerCase() : '';
+        const isChef = code.includes('chef');
+
+        if (isChef) {
+            deptGroup.style.display = 'block';
+            deptSelect.setAttribute('required', 'required');
+        } else {
+            deptGroup.style.display = 'none';
+            deptSelect.removeAttribute('required');
+        }
+    }
+
+    roleSelect.addEventListener('change', toggleDepartement);
+    toggleDepartement();
+});
+</script>
+@endpush
 @endsection

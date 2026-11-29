@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Role;
+use App\Models\Departement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
@@ -14,7 +15,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::with('role')->orderBy('name')->paginate(10);
+        $users = User::with(['role', 'departement'])->orderBy('name')->paginate(10);
         $roles = Role::withCount('users')->get();
         $stats = [
             'total' => User::count(),
@@ -28,7 +29,8 @@ class UserController extends Controller
     public function create()
     {
         $roles = Role::all();
-        return view('admin.users.create', compact('roles'));
+        $departements = Departement::orderBy('nom')->get();
+        return view('admin.users.create', compact('roles', 'departements'));
     }
 
     public function store(Request $request)
@@ -38,13 +40,22 @@ class UserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role_id' => ['required', 'exists:roles,id'],
+            'departement_id' => ['nullable', 'exists:departements,id'],
         ]);
+
+        $role = Role::find($request->role_id);
+        $isChef = $role && (str_contains(strtolower($role->code), 'chef') || str_contains(strtolower($role->nom), 'chef'));
+
+        if ($isChef && !$request->filled('departement_id')) {
+            return back()->withErrors(['departement_id' => 'Veuillez assigner un département pour le chef de département.'])->withInput();
+        }
 
         User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role_id' => $request->role_id,
+            'departement_id' => $isChef ? $request->departement_id : null,
         ]);
 
         return redirect()->route('admin.users.index')
@@ -54,7 +65,8 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $roles = Role::all();
-        return view('admin.users.edit', compact('user', 'roles'));
+        $departements = Departement::orderBy('nom')->get();
+        return view('admin.users.edit', compact('user', 'roles', 'departements'));
     }
 
     public function update(Request $request, User $user)
@@ -63,13 +75,22 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'role_id' => ['required', 'exists:roles,id'],
+            'departement_id' => ['nullable', 'exists:departements,id'],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
         ]);
+
+        $role = Role::find($request->role_id);
+        $isChef = $role && (str_contains(strtolower($role->code), 'chef') || str_contains(strtolower($role->nom), 'chef'));
+
+        if ($isChef && !$request->filled('departement_id')) {
+            return back()->withErrors(['departement_id' => 'Veuillez assigner un département pour le chef de département.'])->withInput();
+        }
 
         $data = [
             'name' => $request->name,
             'email' => $request->email,
             'role_id' => $request->role_id,
+            'departement_id' => $isChef ? $request->departement_id : null,
         ];
 
         if ($request->filled('password')) {

@@ -13,14 +13,11 @@ class Pv extends Model
         'reference',
         'filiere_id',
         'niveau_id',
-        'semestre_id',
         'annee_academique_id',
         'uploaded_by',
-        'session',
         'statut',
         'classe_id',
         'date_deliberation',
-        'groupe',
         'fichier_path',
     ];
 
@@ -33,11 +30,6 @@ class Pv extends Model
     public function niveau()
     {
         return $this->belongsTo(Niveau::class);
-    }
-
-    public function semestre()
-    {
-        return $this->belongsTo(Semestre::class);
     }
 
     public function anneeAcademique()

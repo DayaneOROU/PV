@@ -122,6 +122,12 @@
                             <span class="badge-pill" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">
                                 {{ $user->role->nom ?? 'Aucun rôle' }}
                             </span>
+                            @if($user->departement)
+                                <div style="display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; color: var(--mut);">
+                                    <svg class="i" style="width: 14px; height: 14px; color: var(--pri2);" aria-hidden="true"><use href="#building"/></svg>
+                                    <span>{{ $user->departement->nom }}</span>
+                                </div>
+                            @endif
                         </td>
                         <td style="color: #64748b; font-size: 13px;">{{ $user->created_at->format('d/m/Y') }}</td>
                         <td style="text-align: right;">

@@ -24,7 +24,8 @@ class NiveauController extends Controller
 
     public function store(Request $request) {
         $request->validate([
-            'nom' => 'required|string|max:255|unique:niveaux,nom',
+            'code' => 'required|string|max:20',
+            'nom' => 'required|string|max:255',
             'ordre' => 'required|integer'
         ]);
         Niveau::create($request->all());
@@ -37,7 +38,8 @@ class NiveauController extends Controller
 
     public function update(Request $request, Niveau $niveau) {
         $request->validate([
-            'nom' => 'required|string|max:255|unique:niveaux,nom,' . $niveau->id,
+            'code' => 'required|string|max:20',
+            'nom' => 'required|string|max:255',
             'ordre' => 'required|integer'
         ]);
         $niveau->update($request->all());
