@@ -64,12 +64,16 @@ class PvController extends Controller
     // 2. Afficher le formulaire de création
     public function create()
     {
+        $user = Auth::user();
+        $isChefDepartement = ($user && $user->role && str_contains(strtolower($user->role->code), 'chef') && $user->departement_id);
+        $userDepartementId = $isChefDepartement ? $user->departement_id : null;
+
         // On charge les départements avec leurs filières et les classes de ces filières
         $departements = Departement::with('filieres.classes')->get();
         $niveaux = Niveau::orderBy('ordre')->get();
         $annees = AnneeAcademique::orderBy('libelle', 'desc')->get();
 
-        return view('pvs.create', compact('departements', 'niveaux', 'annees'));
+        return view('pvs.create', compact('departements', 'niveaux', 'annees', 'userDepartementId', 'isChefDepartement'));
     }  
     
     // 3. Enregistrer le nouveau PV
@@ -84,6 +88,15 @@ public function store(Request $request)
         'date_deliberation' => 'nullable|date',
         'fichier_pdf' => 'required|mimes:pdf|max:10240',
     ]);
+
+    // Sécurité chef de département : vérifier que la filière appartient bien à son département
+    $user = Auth::user();
+    if ($user && $user->role && str_contains(strtolower($user->role->code), 'chef') && $user->departement_id) {
+        $filiereCheck = Filiere::find($validated['filiere_id']);
+        if ($filiereCheck && $filiereCheck->departement_id != $user->departement_id) {
+            abort(403, 'Accès refusé. Vous ne pouvez importer un PV que pour votre propre département.');
+        }
+    }
 
     // 2. ENSUITE : Gestion de l'upload du fichier
     if ($request->hasFile('fichier_pdf')) {
