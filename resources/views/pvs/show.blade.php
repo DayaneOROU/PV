@@ -6,10 +6,19 @@
     </x-slot>
 
     <div style="max-width: 1200px; margin: 2rem auto; padding: 0 1rem;">
-
+        <div style="margin-bottom: 1rem;">
+            <a href="{{ route('pvs.index') }}" style="color: #3b82f6; text-decoration: none; font-weight: bold;">
+                ← Retour à la liste des PV
+            </a>
+        </div>
+        <!-- Cartouche d'informations -->
         <!-- Cartouche d'informations -->
         <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem;">
-            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;">
+            <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem;">
+                <div>
+                    <p style="color: gray; font-size: 0.9rem;">Département</p>
+                    <p style="font-weight: bold;">{{ $pv->filiere?->departement?->nom ?? 'N/A' }}</p>
+                </div>
                 <div>
                     <p style="color: gray; font-size: 0.9rem;">Filière</p>
                     <p style="font-weight: bold;">{{ $pv->filiere?->nom ?? 'N/A' }}</p>
@@ -38,6 +47,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                 <h3 style="font-size: 1.2rem; font-weight: bold;">Aperçu du document</h3>
                 <div>
+                    <!-- On peut toujours télécharger ou ouvrir en grand -->
                     <a href="{{ Storage::url($pv->fichier_path) }}" target="_blank" style="padding: 0.5rem 1rem; background: #10b981; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;">
                         Ouvrir dans un nouvel onglet
                     </a>
@@ -47,10 +57,14 @@
                 </div>
             </div>
             
-            <!-- La visionneuse -->
-            <div style="width: 100%; height: 500px; border: 1px solid #ccc; border-radius: 4px; overflow: hidden;">
-                <iframe src="{{ Storage::url($pv->fichier_path) }}" style="width: 100%; height: 100%; border: none;"></iframe>
+            <!-- La visionneuse propre -->
+            <!-- #toolbar=0&navpanes=0&scrollbar=0 masque les outils, le panneau latéral et la barre de défilement -->
+            <div style="width: 100%; height: 600px; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; background: #525659;">
+                <iframe src="{{ Storage::url($pv->fichier_path) }}#toolbar=0&navpanes=0&scrollbar=0" style="width: 100%; height: 100%; border: none;"></iframe>
             </div>
+            <p style="text-align: center; color: gray; font-size: 0.8rem; margin-top: 0.5rem;">
+                (Aperçu en lecture seule. Pour plus d'options, utilisez le bouton "Ouvrir dans un nouvel onglet").
+            </p>
         </div>
 
         <!-- Section OCR -->
@@ -114,7 +128,8 @@
             @endif
         </div>
 
-        <!-- Bouton de suppression -->
+        <!-- Bouton de suppression (Admin uniquement) -->
+        @if(auth()->user()->role->code === 'admin')
         <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end;">
             <form action="{{ route('pvs.destroy', $pv) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce PV ? Cette action le retirera de la liste.');">
                 @csrf
@@ -127,6 +142,7 @@
                 </button>
             </form>
         </div>
+        @endif
 
     </div>
 </x-app-layout>

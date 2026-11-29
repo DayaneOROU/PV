@@ -18,23 +18,46 @@ use App\Jobs\ProcessOcrJob;
 class PvController extends Controller
 {
     // 1. Afficher la liste des PV
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         
-        // On prépare la requête de base
-        $query = Pv::with(['filiere', 'niveau', 'anneeAcademique', 'uploader']);
+        // 1. Requête de base
+        $query = Pv::with(['filiere', 'niveau', 'anneeAcademique', 'classe', 'uploader']);
 
-        // Si ce n'est pas un admin, on filtre par le département de l'utilisateur
+        // 2. Filtre de sécurité (Chef de département)
         if ($user->role->code !== 'admin' && $user->departement_id) {
             $query->whereHas('filiere', function ($q) use ($user) {
                 $q->where('departement_id', $user->departement_id);
             });
         }
 
-        $pvs = $query->latest()->paginate(10);
-                
-        return view('pvs.index', compact('pvs'));
+        // 3. Application des filtres de recherche
+        if ($request->filled('annee_academique_id')) {
+            $query->where('annee_academique_id', $request->annee_academique_id);
+        }
+        if ($request->filled('filiere_id')) {
+            $query->where('filiere_id', $request->filiere_id);
+        }
+        if ($request->filled('niveau_id')) {
+            $query->where('niveau_id', $request->niveau_id);
+        }
+        if ($request->filled('classe_id')) {
+            $query->where('classe_id', $request->classe_id);
+        }
+
+        // 4. On récupère les résultats avec la pagination
+        $pvs = $query->latest()->paginate(10)->withQueryString();
+
+        // 5. Données pour les listes déroulantes
+        $annees = AnneeAcademique::orderBy('libelle', 'desc')->get();
+        $niveaux = Niveau::orderBy('ordre')->get();
+        
+        // On charge TOUS les départements avec leurs filières et classes
+        // (le JavaScript fera le tri pour l'affichage)
+        $departements = Departement::with('filieres.classes')->get();
+
+        return view('pvs.index', compact('pvs', 'annees', 'niveaux', 'departements'));
     }
 
 
@@ -50,32 +73,44 @@ class PvController extends Controller
     }  
     
     // 3. Enregistrer le nouveau PV
-    public function store(Request $request)
-    {
-        // On retire 'type_pv' de la validation
-        $validated = $request->validate([
-            'filiere_id' => 'required|exists:filieres,id',
-            'niveau_id' => 'required|exists:niveaux,id',
-            'classe_id' => 'required|exists:classes,id',
-            'annee_academique_id' => 'required|exists:annees_academiques,id',
-            'date_deliberation' => 'nullable|date',
-            'fichier_pdf' => 'required|mimes:pdf|max:10240',
-        ]);
+public function store(Request $request)
+{
+    // 1. D'ABORD : La validation des données
+    $validated = $request->validate([
+        'filiere_id' => 'required|exists:filieres,id',
+        'niveau_id' => 'required|exists:niveaux,id',
+        'classe_id' => 'required|exists:classes,id',
+        'annee_academique_id' => 'required|exists:annees_academiques,id',
+        'date_deliberation' => 'nullable|date',
+        'fichier_pdf' => 'required|mimes:pdf|max:10240',
+    ]);
 
-        if ($request->hasFile('fichier_pdf')) {
-            $file = $request->file('fichier_pdf');
-            $filename = date('YmdHis') . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
-            $validated['fichier_path'] = $file->storeAs('pvs', $filename, 'public');
-        }
-
-        $validated['reference'] = 'PV-' . strtoupper(Str::random(8));
-        $validated['uploaded_by'] = Auth::id();
-        $validated['statut'] = 'brouillon';
-        Pv::create($validated);
-
-        return redirect()->route('pvs.index')->with('success', 'Le PV a été importé avec succès.');
+    // 2. ENSUITE : Gestion de l'upload du fichier
+    if ($request->hasFile('fichier_pdf')) {
+        $file = $request->file('fichier_pdf');
+        $filename = date('YmdHis') . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
+        $validated['fichier_path'] = $file->storeAs('pvs', $filename, 'public');
     }
 
+    // 3. ENFIN : Récupération des infos pour créer la référence
+    $filiere = Filiere::find($validated['filiere_id']);
+    $niveau = Niveau::find($validated['niveau_id']);
+    $classe = Classe::find($validated['classe_id']);
+    $annee = AnneeAcademique::find($validated['annee_academique_id']);
+    
+    // Construction de la référence (ex: PV-IG-L1-IG-L1-A-2025-2026-ABC)
+    $ref = 'PV-'. $classe->nom . '-' . $annee->libelle;
+    $validated['reference'] = $ref . '-' . strtoupper(Str::random(3));
+
+    // 4. On complète avec les infos systèmes
+    $validated['uploaded_by'] = Auth::id();
+    // $validated['statut'] = 'brouillon'; // (Si tu as supprimé la colonne en base, retire cette ligne)
+
+    // 5. Création dans la base
+    Pv::create($validated);
+
+    return redirect()->route('pvs.index')->with('success', 'Le PV a été importé avec succès.');
+}
     // 4. Afficher un PV spécifique
     public function show(Pv $pv)
     {
