@@ -16,9 +16,9 @@ class Pv extends Model
         'semestre_id',
         'annee_academique_id',
         'uploaded_by',
-        'type_pv',
         'session',
         'statut',
+        'classe_id',
         'date_deliberation',
         'groupe',
         'fichier_path',
@@ -58,5 +58,10 @@ class Pv extends Model
     public function journalAcces()
     {
         return $this->hasMany(JournalAcces::class);
+    }
+
+    public function classe()
+    {
+        return $this->belongsTo(Classe::class);
     }
 }

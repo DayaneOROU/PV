@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class JournalAcces extends Model
 {
@@ -32,7 +33,7 @@ class JournalAcces extends Model
      */
     public static function enregistrer(string $action, ?int $pvId = null, ?string $details = null, ?int $userId = null): ?self
     {
-        $actorId = $userId ?? auth()->id();
+        $actorId = $userId ?? Auth::id();
 
         if (!$actorId) {
             return null;

@@ -27,6 +27,7 @@ class AnneeAcademique extends Model
     {
         return static::where('est_active', true)->first();
     }
+    
 
     public function pvs()
     {
