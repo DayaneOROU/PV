@@ -58,10 +58,27 @@ class AuditObserver
     {
         [$label, $identifiant, $pvId] = $this->describe($model);
 
+        // Suppression définitive : l'enregistrement n'existe plus, on ne lie pas
+        // l'entrée du journal pour ne pas violer la clé étrangère.
+        if (method_exists($model, 'isForceDeleting') && $model->isForceDeleting()) {
+            $pvId = null;
+        }
+
         JournalAcces::enregistrer(
             'suppression',
             $pvId,
             "Suppression {$label} : {$identifiant}"
+        );
+    }
+
+    public function restored(Model $model): void
+    {
+        [$label, $identifiant, $pvId] = $this->describe($model);
+
+        JournalAcces::enregistrer(
+            'restauration',
+            $pvId,
+            "Restauration {$label} : {$identifiant}"
         );
     }
 
