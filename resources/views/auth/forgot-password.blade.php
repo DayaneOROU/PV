@@ -1,25 +1,42 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+{{--
+    Mot de passe oublié — demande d'envoi du lien de réinitialisation.
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    ⚠️ LOGIQUE INTACTE : route('password.email'), @csrf, name="email",
+    old('email'), erreurs de validation, session('status') (affiché par la coquille).
+    Aucune nouvelle route, aucun nouveau champ.
+--}}
+<x-auth-shell
+    page-title="Mot de passe oublié"
+    heading="Mot de passe oublié"
+    intro="Indiquez l'adresse e-mail associée à votre compte : nous vous enverrons un lien qui vous permettra de choisir un nouveau mot de passe.">
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" novalidate>
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="auth-field">
+            <label class="auth-label" for="email">Adresse e-mail</label>
+
+            <input id="email"
+                   class="auth-input"
+                   type="email"
+                   name="email"
+                   value="{{ old('email') }}"
+                   placeholder="votre@email.com"
+                   required
+                   autofocus
+                   autocomplete="username"
+                   aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                   @if ($errors->has('email')) aria-describedby="email-error" @endif>
+
+            @error('email')
+                <p class="auth-field-error" id="email-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="auth-submit">Envoyer le lien de réinitialisation</button>
     </form>
-</x-guest-layout>
+
+    {{-- Retour à la connexion --}}
+    <a class="auth-back" href="{{ route('login') }}">&larr; Retour à la connexion</a>
+
+</x-auth-shell>

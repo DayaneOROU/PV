@@ -1,52 +1,97 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+{{--
+    Inscription (route Breeze conservée, mais aucun lien n'y mène depuis
+    l'application : aucune inscription n'est proposée sur la page de connexion).
+
+    ⚠️ LOGIQUE INTACTE : route('register'), @csrf, name="name", name="email",
+    name="password", name="password_confirmation", old(), erreurs conservées.
+--}}
+<x-auth-shell
+    page-title="Créer un compte"
+    heading="Créer un compte"
+    intro="Renseignez vos informations pour créer un compte sur la plateforme.">
+
+    <form method="POST" action="{{ route('register') }}" novalidate>
         @csrf
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        {{-- Nom --}}
+        <div class="auth-field">
+            <label class="auth-label" for="name">Nom complet</label>
+
+            <input id="name"
+                   class="auth-input"
+                   type="text"
+                   name="name"
+                   value="{{ old('name') }}"
+                   required
+                   autofocus
+                   autocomplete="name"
+                   aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
+                   @if ($errors->has('name')) aria-describedby="name-error" @endif>
+
+            @error('name')
+                <p class="auth-field-error" id="name-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        {{-- Adresse e-mail --}}
+        <div class="auth-field">
+            <label class="auth-label" for="email">Adresse e-mail</label>
+
+            <input id="email"
+                   class="auth-input"
+                   type="email"
+                   name="email"
+                   value="{{ old('email') }}"
+                   placeholder="votre@email.com"
+                   required
+                   autocomplete="username"
+                   aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                   @if ($errors->has('email')) aria-describedby="email-error" @endif>
+
+            @error('email')
+                <p class="auth-field-error" id="email-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        {{-- Mot de passe --}}
+        <div class="auth-field">
+            <label class="auth-label" for="password">Mot de passe</label>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
+            <input id="password"
+                   class="auth-input"
+                   type="password"
+                   name="password"
+                   required
+                   autocomplete="new-password"
+                   aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                   @if ($errors->has('password')) aria-describedby="password-error" @endif>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            @error('password')
+                <p class="auth-field-error" id="password-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+        {{-- Confirmation --}}
+        <div class="auth-field">
+            <label class="auth-label" for="password_confirmation">Confirmer le mot de passe</label>
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
+            <input id="password_confirmation"
+                   class="auth-input"
+                   type="password"
+                   name="password_confirmation"
+                   required
+                   autocomplete="new-password"
+                   aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
+                   @if ($errors->has('password_confirmation')) aria-describedby="password-confirmation-error" @endif>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+            @error('password_confirmation')
+                <p class="auth-field-error" id="password-confirmation-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="auth-submit">Créer le compte</button>
     </form>
-</x-guest-layout>
+
+    <a class="auth-back" href="{{ route('login') }}">&larr; Retour à la connexion</a>
+
+</x-auth-shell>

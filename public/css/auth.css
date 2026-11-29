@@ -1,0 +1,405 @@
+/* ==========================================================================
+   Pages d'authentification ENEAM — styles communs (aucune dépendance externe)
+   Utilisé par le composant resources/views/components/auth-shell.blade.php
+   (login, forgot-password, reset-password, confirm-password, verify-email,
+   register). Ancien fichier : login.css (renommé en auth.css).
+   ========================================================================== */
+
+:root {
+    --eneam-blue: #0f3b73;
+    --eneam-blue-deep: #0b2a4f;
+    --eneam-blue-vivid: #1a56db;
+    --eneam-blue-vivid-hover: #1546b4;
+    --ink: #111827;
+    --ink-soft: #6b7280;
+    --line: #e2e5eb;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --danger-line: #fecaca;
+    --radius: 8px;
+}
+
+/* Reset minimal (ces pages n'utilisent pas le CSS global de l'application) */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body.auth-page {
+    font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    color: var(--ink);
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   Mise en page : deux moitiés égales, pleine hauteur, sans défilement
+   ========================================================================== */
+
+.auth-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Moitié gauche : photo + voile bleu + texte institutionnel
+   -------------------------------------------------------------------------- */
+
+.auth-visual {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    /* Photo de fond + couleur de secours si l'image n'est pas disponible */
+    background-color: var(--eneam-blue-deep);
+    background-image: url('../images/login-bg.jpg');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+}
+
+/* Voile bleu semi-transparent (~58 %) pour rester lisible sur une photo claire.
+   Un léger dégradé assombrit le bas, là où se trouve le texte blanc. */
+.auth-veil {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgba(6, 26, 49, 0.55) 0%, rgba(6, 26, 49, 0) 55%),
+        rgba(11, 42, 79, 0.58);
+    pointer-events: none;
+}
+
+.auth-visual-content {
+    position: relative;
+    z-index: 1;
+    padding: 0 56px 56px;
+    max-width: 640px;
+    color: #ffffff;
+}
+
+.auth-visual-title {
+    margin: 0 0 18px;
+    font-size: clamp(20px, 1.9vw, 27px);
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+/* Fin trait blanc horizontal */
+.auth-visual-rule {
+    width: 96px;
+    height: 2px;
+    margin: 0 0 18px;
+    border: 0;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.auth-visual-tagline {
+    margin: 0 0 22px;
+    font-size: 16px;
+    font-style: italic;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.auth-visual-copyright {
+    margin: 0;
+    font-size: 12.5px;
+    font-style: italic;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+/* --------------------------------------------------------------------------
+   Moitié droite : contenu centré verticalement, largeur max 560 px
+   -------------------------------------------------------------------------- */
+
+.auth-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    /* Le contenu peut être plus haut que l'écran sur les formulaires longs :
+       on autorise alors un défilement interne, jamais un débordement de page. */
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding: 40px 32px;
+}
+
+.auth-form-wrap {
+    width: 100%;
+    max-width: 560px;
+    margin: auto 0;
+}
+
+.auth-title {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 2.4vw, 34px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--eneam-blue-deep);
+    text-align: center;
+}
+
+/* Texte explicatif de la page */
+.auth-intro {
+    margin: 0 auto 28px;
+    max-width: 460px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+/* Bloc d'état (ex. e-mail vérifié, lien envoyé) */
+.auth-status,
+.auth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 22px;
+    padding: 11px 14px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.auth-status {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+
+.auth-alert {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-line);
+    color: var(--danger);
+}
+
+.auth-alert ul {
+    margin: 0;
+    padding-left: 16px;
+}
+
+/* --- Champs --- */
+
+.auth-field {
+    margin-bottom: 20px;
+}
+
+.auth-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.auth-input {
+    display: block;
+    width: 100%;
+    height: 50px;
+    padding: 0 15px;
+    font-family: inherit;
+    font-size: 14.5px;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.auth-input::placeholder {
+    color: #a4abb8;
+}
+
+.auth-input:hover {
+    border-color: #cfd5df;
+}
+
+.auth-input:focus,
+.auth-input:focus-visible {
+    border-color: var(--eneam-blue-vivid);
+    box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.13);
+}
+
+.auth-input[aria-invalid='true'] {
+    border-color: #f0a9a9;
+}
+
+.auth-field-error {
+    margin: 7px 0 0;
+    font-size: 12.5px;
+    color: var(--danger);
+}
+
+/* --- Ligne "Se souvenir de moi" (+ lien existant de mot de passe oublié) --- */
+
+.auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 26px;
+}
+
+/* Quand deux éléments se partagent la ligne, ils vont à ses extrémités */
+.auth-row.is-split {
+    justify-content: space-between;
+}
+
+.auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    color: #4b5563;
+    cursor: pointer;
+    user-select: none;
+}
+
+.auth-check input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--eneam-blue-vivid);
+    cursor: pointer;
+}
+
+/* --- Liens et boutons secondaires --- */
+
+.auth-link {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+}
+
+.auth-link:hover {
+    color: var(--eneam-blue-vivid);
+    text-decoration: underline;
+}
+
+/* Bouton texte (ex. « Se déconnecter ») */
+.auth-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.auth-ghost:hover {
+    color: var(--eneam-blue-deep);
+    background: #f8fafc;
+    border-color: #cfd5df;
+}
+
+/* Retour discret vers la connexion */
+.auth-back {
+    display: block;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-align: center;
+    text-decoration: none;
+}
+
+.auth-back:hover {
+    color: var(--eneam-blue-vivid);
+    text-decoration: underline;
+}
+
+/* Pile de formulaires/boutons (ex. page de vérification d'e-mail) */
+.auth-stack {
+    display: grid;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+/* --- Bouton principal --- */
+
+.auth-submit {
+    display: block;
+    width: 100%;
+    height: 52px;
+    padding: 0 20px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    background: var(--eneam-blue-vivid);
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.08s ease;
+}
+
+.auth-submit:hover {
+    background: var(--eneam-blue-vivid-hover);
+}
+
+.auth-submit:active {
+    transform: translateY(1px);
+}
+
+.auth-submit:focus-visible {
+    outline: 2px solid var(--eneam-blue-vivid);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive : sous 768 px, on masque la moitié gauche
+   ========================================================================== */
+
+@media (max-width: 767px) {
+    .auth-shell {
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+
+    .auth-visual {
+        display: none;
+    }
+
+    .auth-panel {
+        min-height: 100vh;
+        min-height: 100dvh;
+        max-height: none;
+        overflow-y: visible;
+        padding: 36px 22px;
+    }
+
+    .auth-title {
+        font-size: 26px;
+    }
+
+    .auth-intro {
+        margin-bottom: 24px;
+    }
+}
