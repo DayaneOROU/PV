@@ -6,10 +6,10 @@
     </x-slot>
 
     <div style="max-width: 1200px; margin: 2rem auto; padding: 0 1rem;">
-        
+
         <!-- Cartouche d'informations -->
         <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem;">
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;">
                 <div>
                     <p style="color: gray; font-size: 0.9rem;">Filière</p>
                     <p style="font-weight: bold;">{{ $pv->filiere?->nom ?? 'N/A' }}</p>
@@ -19,12 +19,16 @@
                     <p style="font-weight: bold;">{{ $pv->niveau?->code ?? 'N/A' }}</p>
                 </div>
                 <div>
+                    <p style="color: gray; font-size: 0.9rem;">Classe</p>
+                    <p style="font-weight: bold;">{{ $pv->classe?->nom ?? 'N/A' }}</p>
+                </div>
+                <div>
                     <p style="color: gray; font-size: 0.9rem;">Année</p>
                     <p style="font-weight: bold;">{{ $pv->anneeAcademique?->libelle ?? 'N/A' }}</p>
                 </div>
                 <div>
-                    <p style="color: gray; font-size: 0.9rem;">Type / Session</p>
-                    <p style="font-weight: bold;">{{ $pv->type_pv }} ({{ $pv->session }})</p>
+                    <p style="color: gray; font-size: 0.9rem;">Date délibération</p>
+                    <p style="font-weight: bold;">{{ $pv->date_deliberation ?? 'Non renseignée' }}</p>
                 </div>
             </div>
         </div>
@@ -50,7 +54,7 @@
         </div>
 
         <!-- Section OCR -->
-        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem;">
             <h3 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 1rem;">Transcription OCR</h3>
             
             {{-- CAS 1 : Le traitement est en cours --}}
@@ -108,6 +112,20 @@
                     </button>
                 </form>
             @endif
+        </div>
+
+        <!-- Bouton de suppression -->
+        <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end;">
+            <form action="{{ route('pvs.destroy', $pv) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce PV ? Cette action le retirera de la liste.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" style="background-color: #ef4444; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+                    <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Supprimer ce PV
+                </button>
+            </form>
         </div>
 
     </div>

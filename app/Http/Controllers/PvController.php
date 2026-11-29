@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Pv;
 use App\Models\Filiere;
 use App\Models\Niveau;
+use \App\Models\Departement;
+use \App\Models\Classe;
 use App\Models\Semestre;
 use App\Models\AnneeAcademique;
 use Illuminate\Http\Request;
@@ -34,55 +36,44 @@ class PvController extends Controller
                 
         return view('pvs.index', compact('pvs'));
     }
+
+
     // 2. Afficher le formulaire de création
     public function create()
     {
-        // On récupère les données pour remplir les listes déroulantes
-        $filieres = Filiere::orderBy('nom')->get();
+        // On charge les départements avec leurs filières et les classes de ces filières
+        $departements = Departement::with('filieres.classes')->get();
         $niveaux = Niveau::orderBy('ordre')->get();
-        $semestres = Semestre::orderBy('numero')->get();
         $annees = AnneeAcademique::orderBy('libelle', 'desc')->get();
 
-        return view('pvs.create', compact('filieres', 'niveaux', 'semestres', 'annees'));
-    }
-
+        return view('pvs.create', compact('departements', 'niveaux', 'annees'));
+    }  
+    
     // 3. Enregistrer le nouveau PV
     public function store(Request $request)
     {
-        // Validation des données
+        // On retire 'type_pv' de la validation
         $validated = $request->validate([
             'filiere_id' => 'required|exists:filieres,id',
             'niveau_id' => 'required|exists:niveaux,id',
-            'semestre_id' => 'nullable|exists:semestres,id',
+            'classe_id' => 'required|exists:classes,id',
             'annee_academique_id' => 'required|exists:annees_academiques,id',
-            'type_pv' => 'required|in:semestriel,annuel,rattrapage',
-            'session' => 'required|in:normale,rattrapage',
-            'groupe' => 'nullable|string|max:50',
             'date_deliberation' => 'nullable|date',
-            'fichier_pdf' => 'required|mimes:pdf|max:10240', // Max 10Mo
+            'fichier_pdf' => 'required|mimes:pdf|max:10240',
         ]);
 
-        // Gestion de l'upload du PDF
         if ($request->hasFile('fichier_pdf')) {
             $file = $request->file('fichier_pdf');
-            // On génère un nom unique basé sur la date et un hash aléatoire
             $filename = date('YmdHis') . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
-            
-            // On stocke dans storage/app/public/pvs
-            $path = $file->storeAs('pvs', $filename, 'public');
-            $validated['fichier_path'] = $path;
+            $validated['fichier_path'] = $file->storeAs('pvs', $filename, 'public');
         }
 
-        // Ajout des champs manquants
-        $validated['reference'] = 'PV-' . strtoupper(Str::random(8)); // Génération d'une référence auto
+        $validated['reference'] = 'PV-' . strtoupper(Str::random(8));
         $validated['uploaded_by'] = Auth::id();
         $validated['statut'] = 'brouillon';
-
-        // Création dans la base de données
         Pv::create($validated);
 
-        return redirect()->route('pvs.index')
-                         ->with('success', 'Le PV a été importé avec succès.');
+        return redirect()->route('pvs.index')->with('success', 'Le PV a été importé avec succès.');
     }
 
     // 4. Afficher un PV spécifique
