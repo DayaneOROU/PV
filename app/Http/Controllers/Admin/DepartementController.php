@@ -4,13 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Departement;
+use App\Models\Filiere;
 use Illuminate\Http\Request;
 
 class DepartementController extends Controller
 {
     public function index() {
-        $departements = Departement::all();
-        return view('admin.departements.index', compact('departements'));
+        $departements = Departement::withCount('filieres')->get();
+        $stats = [
+            'total' => $departements->count(),
+            'with_filieres' => $departements->filter(fn($d) => $d->filieres_count > 0)->count(),
+            'total_filieres' => Filiere::count(),
+            'dernier' => $departements->sortByDesc('created_at')->first(),
+        ];
+        return view('admin.departements.index', compact('departements', 'stats'));
     }
 
     public function create() {

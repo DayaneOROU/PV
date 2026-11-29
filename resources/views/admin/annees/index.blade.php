@@ -14,20 +14,74 @@
         </div>
     @endif
 
-    <div class="card-box">
-        <div class="card-box-header">
+    {{-- ===== STAT CARDS ===== --}}
+    <div class="stats-grid">
+        <div class="stat-card" @if($stats['active']) style="border-left: 3px solid #16a34a;" @endif>
             <div>
-                <h2 class="card-box-title">Liste des Années Académiques</h2>
-                <p class="card-box-subtitle">Définissez l'année active sur laquelle portent les procès-verbaux</p>
+                <p class="stat-label">Année en cours</p>
+                <p class="stat-value" style="font-size: 20px;">{{ $stats['active']->libelle ?? 'Non définie' }}</p>
+                <p class="stat-hint">Session active pour les PV</p>
             </div>
-            <a href="{{ route('admin.annees.create') }}" class="btn-pri">
+            <div class="stat-icon stat-icon-green">
+                <svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <p class="stat-label">Total Années</p>
+                <p class="stat-value">{{ $stats['total'] }}</p>
+                <p class="stat-hint">Sessions enregistrées</p>
+            </div>
+            <div class="stat-icon stat-icon-blue">
+                <svg class="i" aria-hidden="true"><use href="#calendar"/></svg>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <p class="stat-label">Années archivées</p>
+                <p class="stat-value">{{ $stats['inactives'] }}</p>
+                <p class="stat-hint">Sessions inactives</p>
+            </div>
+            <div class="stat-icon stat-icon-slate">
+                <svg class="i" aria-hidden="true"><use href="#file"/></svg>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <p class="stat-label">Dernière créée</p>
+                <p class="stat-value" style="font-size: 18px;">{{ $stats['derniere']->libelle ?? '—' }}</p>
+                <p class="stat-hint">{{ $stats['derniere'] ? $stats['derniere']->created_at->diffForHumans() : '' }}</p>
+            </div>
+            <div class="stat-icon stat-icon-amber">
                 <svg class="i" aria-hidden="true"><use href="#plus"/></svg>
-                <span>Nouvelle Année</span>
-            </a>
+            </div>
+        </div>
+    </div>
+
+    {{-- ===== TABLE CARD ===== --}}
+    <div class="card-box">
+
+        <div class="toolbar">
+            <div class="toolbar-search">
+                <svg class="i" aria-hidden="true"><use href="#search"/></svg>
+                <input type="text" placeholder="Rechercher une année…" oninput="filterAnnees(this.value)">
+            </div>
+            <select class="toolbar-filter" onchange="filterStatut(this.value)" style="min-width: 140px;">
+                <option value="">Tous les statuts</option>
+                <option value="active">Actives</option>
+                <option value="inactive">Inactives</option>
+            </select>
+            <div class="toolbar-right">
+                <span class="toolbar-count">{{ $stats['total'] }} résultat{{ $stats['total'] > 1 ? 's' : '' }}</span>
+                <a href="{{ route('admin.annees.create') }}" class="btn-pri">
+                    <svg class="i" aria-hidden="true"><use href="#plus"/></svg>
+                    <span>Nouvelle Année</span>
+                </a>
+            </div>
         </div>
 
         <div class="table-responsive">
-            <table class="table-custom">
+            <table class="table-custom" id="tableAnnees">
                 <thead>
                     <tr>
                         <th>Libellé de l'année</th>
@@ -37,7 +91,7 @@
                 </thead>
                 <tbody>
                     @forelse($annees as $annee)
-                    <tr>
+                    <tr data-nom="{{ strtolower($annee->libelle) }}" data-statut="{{ $annee->est_active ? 'active' : 'inactive' }}">
                         <td style="font-weight: 600; color: #1e293b; font-size: 15px;">
                             <div style="display: inline-flex; align-items: center; gap: 8px;">
                                 <svg class="i" style="color: var(--pri);" aria-hidden="true"><use href="#calendar"/></svg>
@@ -48,7 +102,7 @@
                             @if($annee->est_active)
                                 <span class="badge-status badge-active">
                                     <span style="width: 7px; height: 7px; border-radius: 50%; background: #16a34a;"></span>
-                                    En cours (Active)
+                                    En cours
                                 </span>
                             @else
                                 <span class="badge-status badge-inactive">
@@ -59,14 +113,10 @@
                         </td>
                         <td style="text-align: right;">
                             <div style="display: inline-flex; gap: 8px; justify-content: flex-end;">
-                                <a href="{{ route('admin.annees.edit', $annee) }}" class="btn-action" title="Modifier" aria-label="Modifier">
-                                    <svg class="i" aria-hidden="true"><use href="#edit"/></svg>
-                                </a>
-                                <form action="{{ route('admin.annees.destroy', $annee) }}" method="POST" onsubmit="return confirm('Supprimer cette année académique ?')" style="display: inline;">
+                                <a href="{{ route('admin.annees.edit', $annee) }}" class="btn-action" title="Modifier"><svg class="i" aria-hidden="true"><use href="#edit"/></svg></a>
+                                <form action="{{ route('admin.annees.destroy', $annee) }}" method="POST" onsubmit="return confirm('Supprimer cette année ?')" style="display: inline;">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="btn-action btn-action-del" title="Supprimer" aria-label="Supprimer">
-                                        <svg class="i" aria-hidden="true"><use href="#trash"/></svg>
-                                    </button>
+                                    <button type="submit" class="btn-action btn-action-del" title="Supprimer"><svg class="i" aria-hidden="true"><use href="#trash"/></svg></button>
                                 </form>
                             </div>
                         </td>
@@ -77,7 +127,7 @@
                             <div class="empty-state">
                                 <svg class="i" aria-hidden="true"><use href="#calendar"/></svg>
                                 <h4>Aucune année enregistrée</h4>
-                                <p style="font-size: 13px; margin-top: 4px;">Créez la première année académique pour démarrer la gestion.</p>
+                                <p style="font-size: 13px; margin-top: 4px;">Créez la première année académique pour démarrer.</p>
                             </div>
                         </td>
                     </tr>
@@ -87,4 +137,20 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+function filterAnnees(q) {
+    q = q.toLowerCase();
+    document.querySelectorAll('#tableAnnees tbody tr[data-nom]').forEach(function(r) {
+        r.style.display = r.dataset.nom.includes(q) ? '' : 'none';
+    });
+}
+function filterStatut(s) {
+    document.querySelectorAll('#tableAnnees tbody tr[data-nom]').forEach(function(r) {
+        r.style.display = (!s || r.dataset.statut === s) ? '' : 'none';
+    });
+}
+</script>
+@endpush
 @endsection

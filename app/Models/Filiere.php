@@ -17,4 +17,9 @@ class Filiere extends Model
     {
         return $this->hasMany(Pv::class);
     }
+
+    public function classes()
+    {
+        return $this->hasMany(Classe::class);
+    }
 }

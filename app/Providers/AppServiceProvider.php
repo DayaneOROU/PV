@@ -2,6 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\AnneeAcademique;
+use App\Models\Departement;
+use App\Models\Filiere;
+use App\Models\JournalAcces;
+use App\Models\Niveau;
+use App\Models\Pv;
+use App\Models\User;
+use App\Observers\AuditObserver;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +30,35 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        foreach ([
+            Pv::class,
+            Filiere::class,
+            Departement::class,
+            Niveau::class,
+            AnneeAcademique::class,
+            User::class,
+        ] as $model) {
+            $model::observe(AuditObserver::class);
+        }
+
+        Event::listen(Login::class, function (Login $event) {
+            JournalAcces::enregistrer(
+                'connexion',
+                null,
+                'Connexion à la plateforme',
+                $event->user->getAuthIdentifier()
+            );
+        });
+
+        Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user) {
+                JournalAcces::enregistrer(
+                    'deconnexion',
+                    null,
+                    'Déconnexion de la plateforme',
+                    $event->user->getAuthIdentifier()
+                );
+            }
+        });
     }
 }

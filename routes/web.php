@@ -7,10 +7,23 @@ use App\Http\Controllers\Admin\DepartementController;
 use App\Http\Controllers\Admin\FiliereController;
 use App\Http\Controllers\Admin\NiveauController;
 use App\Http\Controllers\Admin\AnneeAcademiqueController;
-
+use App\Http\Controllers\Admin\JournalAccesController;
+use App\Http\Controllers\EtudiantController;
+use App\Models\AnneeAcademique;
+use App\Models\Departement;
+use App\Models\Filiere;
+use App\Models\Niveau;
+use App\Http\Controllers\PvController;
 
 Route::get('/', function () {
-    return view('dashboard');
+    $anneeActive = AnneeAcademique::active();
+    $stats = [
+        'departements' => Departement::count(),
+        'filieres' => Filiere::count(),
+        'niveaux' => Niveau::count(),
+        'annees' => AnneeAcademique::count(),
+    ];
+    return view('dashboard', compact('anneeActive', 'stats'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -20,23 +33,36 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // --- ROUTES ADMIN ---
-    // On ajoute le préfixe d'URL 'admin' et le préfixe de nom 'admin.'
     Route::prefix('admin')->name('admin.')->group(function () {
+        // Gestion des utilisateurs
         Route::resource('users', UserController::class);
         
-        // Tu pourras ajouter tes autres routes ici plus tard :
-        // Route::resource('departements', DepartementController::class);
-        // Route::resource('filieres', FiliereController::class);
-        // etc.
-    });
+        // Gestion des référentiels
+        Route::resource('departements', DepartementController::class);
+        Route::resource('filieres', FiliereController::class);
+        Route::resource('niveaux', NiveauController::class);
+        Route::resource('annees', AnneeAcademiqueController::class);
+        
+        // Journal d'accès
+        Route::get('journal', [JournalAccesController::class, 'index'])->name('journal.index');
+        
+        Route::get('/etudiant', [EtudiantController::class, 'index'])->name('etudiant.index');
+        });
+        });
+        
+        require __DIR__.'/auth.php';
+        Route::resource('pvs', PvController::class)->except(['destroy']);
+    Route::delete('/pvs/{pv}', [PvController::class, 'destroy'])->middleware(['auth', 'role:admin'])->name('pvs.destroy');
+
+    Route::get('/recherche', [PvController::class, 'recherche'])->name('pvs.recherche');
+
+    Route::get('/etudiant', [EtudiantController::class, 'index'])->name('etudiant.index');
+
+    Route::post('/pvs/{pv}/ocr', [PvController::class, 'lancerOcr'])->name('pvs.ocr');
+Route::get('/naila', function () {
+    return view('naila');
 });
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('users', UserController::class);
-    
-    // Les nouveaux CRUD
-    Route::resource('departements', DepartementController::class);
-    Route::resource('filieres', FiliereController::class);
-    Route::resource('niveaux', NiveauController::class);
-    Route::resource('annees', AnneeAcademiqueController::class); 
-});
+
+
+
 require __DIR__.'/auth.php';

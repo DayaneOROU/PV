@@ -84,3 +84,30 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 .alert-error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
 .empty-state{text-align:center;padding:48px 24px;color:var(--mut)}
 .empty-state svg{width:44px;height:44px;color:#94a3b8;margin-bottom:12px;stroke-width:1.5}
+
+/* --- Stat Cards (KPI Tiles) --- */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;transition:box-shadow .2s,transform .2s}
+.stat-card:hover{box-shadow:0 4px 16px rgba(30,58,95,.08);transform:translateY(-2px)}
+.stat-value{font:700 28px "EB Garamond",serif;color:var(--pri);line-height:1}
+.stat-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:6px}
+.stat-hint{font-size:12px;color:#94a3b8;margin-top:4px}
+.stat-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.stat-icon svg{width:20px;height:20px}
+.stat-icon-blue{background:#eff6ff;color:#2563eb}
+.stat-icon-green{background:#ecfdf5;color:#059669}
+.stat-icon-amber{background:#fffbeb;color:#d97706}
+.stat-icon-purple{background:#f5f3ff;color:#7c3aed}
+.stat-icon-rose{background:#fff1f2;color:#e11d48}
+.stat-icon-slate{background:#f1f5f9;color:#475569}
+
+/* --- Toolbar above tables --- */
+.toolbar{display:flex;align-items:center;gap:12px;padding:16px 24px;background:#fafbfc;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.toolbar-search{position:relative;flex:1;min-width:200px;max-width:360px}
+.toolbar-search input{width:100%;padding:9px 14px 9px 38px;border:1.5px solid var(--bd);border-radius:10px;font-size:13px;background:#fff;color:var(--fg);outline:none;font-family:inherit;transition:border-color .2s}
+.toolbar-search input:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.toolbar-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#94a3b8;pointer-events:none}
+.toolbar-filter{padding:9px 14px;border:1.5px solid var(--bd);border-radius:10px;font-size:13px;background:#fff;color:var(--fg);outline:none;font-family:inherit;cursor:pointer;transition:border-color .2s;min-width:160px}
+.toolbar-filter:focus{border-color:var(--pri2)}
+.toolbar-right{margin-left:auto;display:flex;gap:8px}
+.toolbar-count{font-size:12px;color:var(--mut);padding:6px 12px;background:#fff;border:1px solid var(--bd);border-radius:8px;white-space:nowrap}

@@ -55,4 +55,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pv::class, 'uploaded_by');
     }
+
+    public function journalAcces()
+    {
+        return $this->hasMany(JournalAcces::class);
+    }
 }
