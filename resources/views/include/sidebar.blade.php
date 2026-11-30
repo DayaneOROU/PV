@@ -34,7 +34,7 @@
 
   <div class="sec">Préférences</div>
   <a href="{{ route('profile.edit') }}" class="lk {{ request()->routeIs('profile.*') ? 'on' : '' }}"><svg class="i" aria-hidden="true"><use href="#cog"/></svg><span>Mon Profil</span></a>
-  <form method="POST" action="{{ route('logout') }}">@csrf
+  <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Voulez-vous vraiment vous déconnecter ?')">@csrf
    <button type="submit" class="lk"><svg class="i" aria-hidden="true"><use href="#out"/></svg><span>Déconnexion</span></button>
   </form>
  </nav>

@@ -6,23 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('filieres', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('departement_id')->constrained('departements')->onDelete('cascade');
+            $table->foreignId('departement_id')->constrained('departements')->cascadeOnDelete();
             $table->string('code')->unique();
             $table->string('nom');
             $table->timestamps();
         });
-}
+    }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('filieres');

@@ -95,7 +95,7 @@
                 <thead>
                     <tr>
                         <th>Utilisateur</th>
-                        <th>Email</th>
+                        <th>Adresse e-mail</th>
                         <th>Rôle</th>
                         <th>Inscription</th>
                         <th style="text-align: right;">Actions</th>
