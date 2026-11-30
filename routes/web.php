@@ -78,6 +78,7 @@ Route::middleware('auth')->group(function () {
 
     // --- Module Étudiant ---
     Route::get('/etudiants', [EtudiantController::class, 'index'])->name('etudiant.index');
+    Route::get('/etudiants/{etudiant}', [EtudiantController::class, 'show'])->name('etudiant.show');
 
     // --- Routes Admin (Préfixées par /admin) ---
     // --- Routes Admin (Préfixées par /admin) ---

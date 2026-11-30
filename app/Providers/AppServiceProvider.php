@@ -63,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
                 'bulkUserDepartementId' => $isChef ? $user->departement_id : null,
                 'bulkDepartements' => ($isAdmin || $isChef) ? Departement::with('filieres.classes')->get() : collect(),
                 'bulkNiveaux' => ($isAdmin || $isChef) ? Niveau::orderBy('ordre')->get() : collect(),
-                'bulkAnnees' => ($isAdmin || $isChef) ? AnneeAcademique::orderBy('libelle', 'desc')->get() : collect(),
+                'bulkAnnees' => ($isAdmin || $isChef) ? AnneeAcademique::trieesParProximite() : collect(),
             ]);
         });
 

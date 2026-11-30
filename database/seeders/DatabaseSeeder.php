@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             DepartementSeeder::class,
             FiliereSeeder::class,
             ClasseSeeder::class,
+            EtudiantSeeder::class,
         ]);
     }
 }

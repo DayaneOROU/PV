@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class AnneeAcademiqueController extends Controller
 {
     public function index() {
-        $annees = AnneeAcademique::orderBy('libelle', 'desc')->get();
+        $annees = AnneeAcademique::trieesParProximite();
         $stats = [
             'total' => $annees->count(),
             'active' => $annees->firstWhere('est_active', true),

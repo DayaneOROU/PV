@@ -3,18 +3,23 @@
 namespace App\Jobs;
 
 use App\Models\Pv;
+use App\Services\OcrExtractor;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
-use thiagoalessio\TesseractOCR\TesseractOCR;
+use Illuminate\Support\Facades\Storage;
 
 class ProcessOcrJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    /** Une transcription complète peut dépasser largement la minute par défaut. */
+    public $timeout = 3600;
+
+    public $tries = 1;
 
     protected $pv;
 
@@ -23,80 +28,54 @@ class ProcessOcrJob implements ShouldQueue
         $this->pv = $pv;
     }
 
-    public function handle(): void
+    public function handle(OcrExtractor $extracteur): void
     {
         $ocr = $this->pv->ocr()->updateOrCreate(
             ['pv_id' => $this->pv->id],
             ['statut' => 'en_cours', 'traite_le' => now()]
         );
 
+        $pdfPath = str_replace('\\', '/', Storage::disk('public')->path($this->pv->fichier_path));
+        $prefixe = str_replace('\\', '/', storage_path('app/public/temp_' . $this->pv->id . '_page_'));
+
         try {
-            $pdfPath = str_replace('\\', '/', Storage::disk('public')->path($this->pv->fichier_path));
-            
-            // 1. On définit un préfixe pour les images (ex: temp_3_page_)
-            $imagePrefix = str_replace('\\', '/', storage_path('app/public/temp_' . $this->pv->id . '_page_'));
+            $resultat = $extracteur->analyser($pdfPath, $prefixe);
 
-            // 2. Ghostscript : On retire -dLastPage=1 pour qu'il génère TOUTES les pages
-            // Le %d sera remplacé par le numéro de page (1, 2, 3...)
-            $ghostscriptPath = '"C:\Program Files\gs\gs10.08.0\bin\gswin64c.exe"';
-            $cmd = $ghostscriptPath . ' -dNOSAFER -sDEVICE=png16m -r600 -o "' . $imagePrefix . '%d.png" "' . $pdfPath . '" 2>&1';
-            
-            exec($cmd, $output, $returnVar);
-
-            if ($returnVar !== 0) {
-                throw new \Exception("Ghostscript a échoué.");
-            }
-
-            // 3. On récupère toutes les images générées
-            $images = glob($imagePrefix . '*.png');
-            $texteBrutTotal = "";
-            $tousLesMatricules = [];
-
-            // 4. On boucle sur chaque page
-            foreach ($images as $index => $imagePath) {
-                $numeroPage = $index + 1;
-                
-                // OCR sur la page
-                $textePage = (new TesseractOCR($imagePath))
-                    ->lang('fra')
-                    ->config('tessedit_char_whitelist', '0123456789 ')
-                    ->run();
-
-                $texteBrutTotal .= "\n--- Page " . $numeroPage . " ---\n" . $textePage;
-
-                // Extraction des matricules pour cette page
-                if (preg_match_all('/(\d[\d\s]{4,10}\d)/', $textePage, $matches)) {
-                    foreach ($matches[0] as $match) {
-                        $matriculeClean = str_replace([' ', "\xC2\xA0"], '', $match);
-                        if (strlen($matriculeClean) >= 6 && strlen($matriculeClean) <= 10) {
-                            // On stocke le matricule avec le numéro de page
-                            $tousLesMatricules[$matriculeClean] = $numeroPage; 
-                        }
-                    }
-                }
-
-                // On supprime l'image de la page pour ne pas surcharger le disque
-                unlink($imagePath);
-            }
-
-            // 5. Sauvegarde du texte brut global
             $ocr->update([
-                'texte_brut' => $texteBrutTotal,
-                'statut' => 'termine'
+                'texte_brut' => $resultat['texte'],
+                'statut' => 'termine',
             ]);
 
-            // 6. Enregistrement des matricules uniques
-            foreach ($tousLesMatricules as $matricule => $page) {
+            // Une relance ne doit pas dupliquer les matricules déjà enregistrés.
+            $ocr->matricules()->delete();
+
+            // Seuls les matricules présents au répertoire des étudiants sont conservés :
+            // un candidat non reconnu est un bruit d'OCR, il ne doit pas entrer en base.
+            $retenus = array_filter($resultat['matricules'], fn ($donnees) => $donnees['etudiant_id'] !== null);
+            $ecartes = count($resultat['matricules']) - count($retenus);
+
+            foreach ($retenus as $matricule => $donnees) {
                 $ocr->matricules()->create([
-                    'matricule' => $matricule,
-                    'page' => $page,
-                    'valide' => false
+                    'matricule' => (string) $matricule,
+                    'etudiant_id' => $donnees['etudiant_id'],
+                    'page' => $donnees['page'],
+                    'confiance' => $donnees['confiance'],
+                    'valide' => $donnees['confiance'] >= 1.0,
                 ]);
             }
 
-        } catch (\Exception $e) {
+            Log::info("OCR PV {$this->pv->id} : " . count($retenus) . " matricule(s) vérifié(s) retenu(s), {$ecartes} écarté(s).");
+        } catch (\Throwable $e) {
+            Log::error("OCR PV {$this->pv->id} : " . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+
             $ocr->update(['statut' => 'echoue']);
-            Log::error('Erreur OCR PV ' . $this->pv->id . ' : ' . $e->getMessage());
+        } finally {
+            // Aucune image temporaire ne doit rester sur le disque, même en cas d'échec.
+            foreach (glob($prefixe . '*.png') ?: [] as $reste) {
+                @unlink($reste);
+            }
         }
     }
 }

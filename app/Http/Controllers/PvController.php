@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pv;
+use App\Models\Etudiant;
 use App\Models\Filiere;
 use App\Models\Niveau;
 use \App\Models\Departement;
@@ -49,7 +50,7 @@ class PvController extends Controller
         $pvs = $query->latest()->paginate(10)->withQueryString();
 
         // 5. Données pour les listes déroulantes
-        $annees = AnneeAcademique::orderBy('libelle', 'desc')->get();
+        $annees = AnneeAcademique::trieesParProximite();
         $niveaux = Niveau::orderBy('ordre')->get();
         
         // On charge TOUS les départements avec leurs filières et classes
@@ -70,7 +71,7 @@ class PvController extends Controller
         // On charge les départements avec leurs filières et les classes de ces filières
         $departements = Departement::with('filieres.classes')->get();
         $niveaux = Niveau::orderBy('ordre')->get();
-        $annees = AnneeAcademique::orderBy('libelle', 'desc')->get();
+        $annees = AnneeAcademique::trieesParProximite();
 
         return view('pvs.create', compact('departements', 'niveaux', 'annees', 'userDepartementId', 'isChefDepartement'));
     }  
@@ -131,30 +132,51 @@ public function store(Request $request)
 
     public function recherche(Request $request)
     {
-        $matricule = $request->input('matricule');
-        $pvs = collect(); // Collection vide par défaut
+        $recherche = trim((string) $request->input('q', $request->input('matricule', '')));
 
-        if ($matricule) {
-            // On cherche les PV qui contiennent ce matricule dans leur OCR
-            $pvs = Pv::whereHas('ocr.matricules', function ($query) use ($matricule) {
-                $query->where('matricule', 'like', '%' . $matricule . '%');
-            })->with(['filiere', 'niveau', 'anneeAcademique'])->get();
-            
-            // Note : pour l'instant, la table pv_ocr_matricules est vide, 
-            // donc la recherche ne renverra rien. C'est normal.
+        $etudiants = collect();
+        $pvs = collect();
+
+        if ($recherche !== '') {
+            $motif = '%' . $recherche . '%';
+
+            // Étudiants dont le matricule, le nom ou les prénoms correspondent.
+            $etudiants = Etudiant::with('filiere')
+                ->where(function ($query) use ($motif) {
+                    $query->where('matricule', 'like', $motif)
+                        ->orWhere('nom', 'like', $motif)
+                        ->orWhere('prenoms', 'like', $motif);
+                })
+                ->orderBy('nom')
+                ->orderBy('prenoms')
+                ->limit(50)
+                ->get();
+
+            // PV dont la transcription contient ce matricule.
+            $pvs = Pv::whereHas('ocr.matricules', function ($query) use ($motif) {
+                $query->where('matricule', 'like', $motif);
+            })
+                ->with(['filiere', 'niveau', 'classe', 'anneeAcademique'])
+                ->orderByDesc('date_deliberation')
+                ->get();
         }
 
-        return view('pvs.recherche', compact('matricule', 'pvs'));
+        return view('pvs.recherche', compact('recherche', 'etudiants', 'pvs'));
     }
 
 
 
     public function lancerOcr(Pv $pv)
     {
-        // On dispatch le Job en arrière-plan
+        // Statut visible immédiatement, avant même que le worker ne prenne le job.
+        $pv->ocr()->updateOrCreate(
+            ['pv_id' => $pv->id],
+            ['statut' => 'en_attente']
+        );
+
         ProcessOcrJob::dispatch($pv);
 
-        return redirect()->back()->with('success', 'La transcription OCR a été lancée en arrière-plan !');
+        return redirect()->back()->with('success', 'La transcription a été lancée en arrière-plan');
     }
 
 

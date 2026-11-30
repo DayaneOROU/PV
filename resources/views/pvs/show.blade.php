@@ -171,6 +171,8 @@
             <div>
                 @if($pv->ocr && $pv->ocr->statut === 'termine')
                     <span class="badge-status badge-active">OCR Terminé</span>
+                @elseif($pv->ocr && $pv->ocr->statut === 'en_attente')
+                    <span class="badge-status" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">OCR En attente</span>
                 @elseif($pv->ocr && $pv->ocr->statut === 'en_cours')
                     <span class="badge-status" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">OCR En cours</span>
                 @elseif($pv->ocr && $pv->ocr->statut === 'echoue')
@@ -183,8 +185,29 @@
 
         <div class="card-box-body">
             
+            {{-- CAS 0 : En attente de traitement par la file d'attente --}}
+            @if($pv->ocr && $pv->ocr->statut === 'en_attente')
+                <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 20px; border-radius: 12px; display: flex; align-items: flex-start; gap: 14px;">
+                    <div style="width: 36px; height: 36px; border-radius: 10px; background: #dbeafe; color: #1d4ed8; display: grid; place-items: center; flex: none;">
+                        <svg class="i" aria-hidden="true"><use href="#clock"/></svg>
+                    </div>
+                    <div>
+                        <p style="color: #1e40af; font-weight: 600; font-size: 15px; margin-bottom: 4px;">
+                            Transcription en file d'attente
+                        </p>
+                        <p style="color: #1d4ed8; font-size: 13px; margin-bottom: 10px;">
+                            La tâche est enregistrée. Elle démarre dès qu'un worker de file d'attente tourne
+                            (<code>php artisan queue:work</code> ou <code>composer run dev</code>), puis cette page affichera les matricules extraits.
+                        </p>
+                        <a href="{{ route('pvs.show', $pv) }}" class="btn-sec" style="font-size: 12px; padding: 6px 12px;">
+                            <svg class="i" style="width: 14px; height: 14px;" aria-hidden="true"><use href="#activity"/></svg>
+                            <span>Actualiser le statut</span>
+                        </a>
+                    </div>
+                </div>
+
             {{-- CAS 1 : Traitement en cours --}}
-            @if($pv->ocr && $pv->ocr->statut === 'en_cours')
+            @elseif($pv->ocr && $pv->ocr->statut === 'en_cours')
                 <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 20px; border-radius: 12px; display: flex; align-items: flex-start; gap: 14px;">
                     <div style="width: 36px; height: 36px; border-radius: 10px; background: #fef3c7; color: #d97706; display: grid; place-items: center; flex: none;">
                         <svg class="i" aria-hidden="true"><use href="#clock"/></svg>
@@ -211,8 +234,19 @@
                                 <p style="font-weight: 600; color: #065f46; font-size: 15px; margin: 0;">
                                     Transcription réussie !
                                 </p>
+                                @php
+                                    $total = $pv->ocr->matricules->count();
+                                    $reconnus = $pv->ocr->matricules->whereNotNull('etudiant_id')->count();
+                                    $aVerifier = $total - $reconnus;
+                                @endphp
                                 <p style="font-size: 13px; color: #047857; margin: 0;">
-                                    <strong>{{ $pv->ocr->matricules->count() }}</strong> matricule{{ $pv->ocr->matricules->count() > 1 ? 's' : '' }} détecté{{ $pv->ocr->matricules->count() > 1 ? 's' : '' }} automatiquement
+                                    <strong>{{ $total }}</strong> matricule{{ $total > 1 ? 's' : '' }} détecté{{ $total > 1 ? 's' : '' }}
+                                    @if($reconnus > 0)
+                                        · <strong>{{ $reconnus }}</strong> vérifié{{ $reconnus > 1 ? 's' : '' }} au répertoire
+                                    @endif
+                                    @if($aVerifier > 0)
+                                        · <span style="color: #b45309; font-weight: 600;">{{ $aVerifier }} à vérifier</span>
+                                    @endif
                                 </p>
                             </div>
                         </div>
@@ -228,12 +262,30 @@
 
                     @if($pv->ocr->matricules->count() > 0)
                         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 12px;">
-                            @foreach($pv->ocr->matricules as $matricule)
-                                <div style="background: #ffffff; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: monospace; font-size: 13px; font-weight: 600; color: var(--pri); text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.03);">
-                                    {{ $matricule->matricule }}
+                            @foreach($pv->ocr->matricules->sortByDesc(fn ($m) => $m->etudiant_id !== null) as $matricule)
+                                @php $fiabilite = $matricule->confiance !== null ? (int) round($matricule->confiance * 100) : null; @endphp
+                                <div style="background: #ffffff; padding: 8px 12px; border: 1px solid {{ $matricule->etudiant ? '#cbd5e1' : '#fde68a' }}; border-radius: 8px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.03);">
+                                    <div style="font-family: monospace; font-size: 13px; font-weight: 600; color: var(--pri);">
+                                        {{ $matricule->matricule }}
+                                        @if($fiabilite !== null)
+                                            <span title="Indice de confiance du rapprochement" style="font-size: 10px; font-weight: 500; color: {{ $fiabilite >= 100 ? '#047857' : ($fiabilite >= 80 ? '#b45309' : '#991b1b') }};">{{ $fiabilite }} %</span>
+                                        @endif
+                                    </div>
+                                    @if($matricule->etudiant)
+                                        <div style="font-size: 11px; color: #047857; margin-top: 2px;">
+                                            {{ $matricule->etudiant->nomComplet() }}
+                                        </div>
+                                    @else
+                                        <div style="font-size: 11px; color: #b45309; margin-top: 2px;">Non répertorié</div>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
+                        @if($pv->ocr->matricules->whereNull('etudiant_id')->count() > 0)
+                            <p style="font-size: 12px; color: #92400e; margin: 10px 0 0;">
+                                Les matricules « à vérifier » ne sont rattachés à aucun étudiant : ils n'apparaissent ni dans les fiches étudiants ni dans les statistiques.
+                            </p>
+                        @endif
                     @else
                         <p style="color: #b45309; font-size: 13px; margin: 0;">
                             L'analyse est terminée mais aucun matricule correspondant au format attendu n'a pu être extrait.
@@ -282,7 +334,7 @@
                         @csrf
                         <button type="submit" class="btn-pri">
                             <svg class="i" aria-hidden="true"><use href="#activity"/></svg>
-                            <span>Lancer la transcription OCR</span>
+                            <span>Lancer la transcription</span>
                         </button>
                     </form>
                 </div>
