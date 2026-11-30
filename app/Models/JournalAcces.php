@@ -67,6 +67,7 @@ class JournalAcces extends Model
             'creation' => ['label' => 'Création', 'bg' => '#eff6ff', 'color' => '#1d4ed8', 'border' => '#bfdbfe'],
             'modification' => ['label' => 'Modification', 'bg' => '#fef3c7', 'color' => '#92400e', 'border' => '#fde68a'],
             'suppression' => ['label' => 'Suppression', 'bg' => '#fee2e2', 'color' => '#991b1b', 'border' => '#fecaca'],
+            'restauration' => ['label' => 'Restauration', 'bg' => '#dcfce7', 'color' => '#15803d', 'border' => '#bbf7d0'],
             'recherche' => ['label' => 'Recherche', 'bg' => '#f0fdfa', 'color' => '#115e59', 'border' => '#99f6e4'],
             default => ['label' => ucfirst($action), 'bg' => '#f1f5f9', 'color' => '#334155', 'border' => '#cbd5e1'],
         };

@@ -12,10 +12,11 @@
   @if(auth()->user()->role->code === 'admin')
     <div>
       <div class="sec">Administration</div>
-      <button class="lk" aria-expanded="{{ request()->is('admin/users*') || request()->is('admin/journal*') ? 'true' : 'false' }}" aria-controls="m2" data-toggle><svg class="i" aria-hidden="true"><use href="#shield"/></svg><span>Administration</span><svg class="i chev" aria-hidden="true"><use href="#down"/></svg></button>
-      <div class="sub {{ request()->is('admin/users*') || request()->is('admin/journal*') ? 'open' : '' }}" id="m2">
+      <button class="lk" aria-expanded="{{ request()->is('admin/users*') || request()->is('admin/journal*') || request()->is('admin/corbeille*') ? 'true' : 'false' }}" aria-controls="m2" data-toggle><svg class="i" aria-hidden="true"><use href="#shield"/></svg><span>Administration</span><svg class="i chev" aria-hidden="true"><use href="#down"/></svg></button>
+      <div class="sub {{ request()->is('admin/users*') || request()->is('admin/journal*') || request()->is('admin/corbeille*') ? 'open' : '' }}" id="m2">
       <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'on' : '' }}">Utilisateurs</a>
       <a href="{{ route('admin.journal.index') }}" class="{{ request()->routeIs('admin.journal.*') ? 'on' : '' }}">Journal d'activité</a>
+      <a href="{{ route('admin.corbeille.index') }}" class="{{ request()->routeIs('admin.corbeille.*') ? 'on' : '' }}">Corbeille</a>
       </div>
 
       <div class="sec">Gestion académique</div>
@@ -33,7 +34,7 @@
 
   <div class="sec">Préférences</div>
   <a href="{{ route('profile.edit') }}" class="lk {{ request()->routeIs('profile.*') ? 'on' : '' }}"><svg class="i" aria-hidden="true"><use href="#cog"/></svg><span>Mon Profil</span></a>
-  <form method="POST" action="{{ route('logout') }}">@csrf
+  <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Voulez-vous vraiment vous déconnecter ?')">@csrf
    <button type="submit" class="lk"><svg class="i" aria-hidden="true"><use href="#out"/></svg><span>Déconnexion</span></button>
   </form>
  </nav>

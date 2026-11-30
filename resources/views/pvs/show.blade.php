@@ -122,7 +122,40 @@
         </div>
     </div>
 
-    {{-- ===== SECTION OCR & MATRICULES ===== --}}
+
+
+    {{-- ===== VISIONNEUSE PDF ===== --}}
+    <div class="card-box">
+        <div class="card-box-header">
+            <div>
+                <h2 class="card-box-title">Document original (PDF)</h2>
+                <p class="card-box-subtitle">Consultation intégrée du procès-verbal</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <a href="{{ Storage::url($pv->fichier_path) }}" target="_blank" class="btn-sec" style="font-size: 13px;">
+                    <svg class="i" aria-hidden="true"><use href="#file"/></svg>
+                    <span>Ouvrir en plein écran</span>
+                </a>
+                <a href="{{ Storage::url($pv->fichier_path) }}" download class="btn-sec" style="font-size: 13px;">
+                    <svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>
+                    <span>Télécharger</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="card-box-body" style="padding: 0;">
+            <div style="width: 100%; height: 680px; background: #525659; overflow: hidden;">
+                <iframe src="{{ Storage::url($pv->fichier_path) }}#toolbar=0&navpanes=0&scrollbar=0" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+            <div style="padding: 12px 20px; background: #fafbfc; border-top: 1px solid var(--bd); text-align: center;">
+                <p style="font-size: 12px; color: var(--mut); margin: 0;">
+                    Aperçu interactif sécurisé en lecture seule. Pour annoter ou imprimer, utilisez le bouton d'ouverture dans un nouvel onglet.
+                </p>
+            </div>
+        </div>
+    </div>
+
+        {{-- ===== SECTION OCR & MATRICULES ===== --}}
     <div class="card-box">
         <div class="card-box-header">
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -255,37 +288,6 @@
                 </div>
             @endif
 
-        </div>
-    </div>
-
-    {{-- ===== VISIONNEUSE PDF ===== --}}
-    <div class="card-box">
-        <div class="card-box-header">
-            <div>
-                <h2 class="card-box-title">Document original (PDF)</h2>
-                <p class="card-box-subtitle">Consultation intégrée du procès-verbal</p>
-            </div>
-            <div style="display: flex; gap: 8px;">
-                <a href="{{ Storage::url($pv->fichier_path) }}" target="_blank" class="btn-sec" style="font-size: 13px;">
-                    <svg class="i" aria-hidden="true"><use href="#file"/></svg>
-                    <span>Ouvrir en plein écran</span>
-                </a>
-                <a href="{{ Storage::url($pv->fichier_path) }}" download class="btn-sec" style="font-size: 13px;">
-                    <svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>
-                    <span>Télécharger</span>
-                </a>
-            </div>
-        </div>
-
-        <div class="card-box-body" style="padding: 0;">
-            <div style="width: 100%; height: 680px; background: #525659; overflow: hidden;">
-                <iframe src="{{ Storage::url($pv->fichier_path) }}#toolbar=0&navpanes=0&scrollbar=0" style="width: 100%; height: 100%; border: none;"></iframe>
-            </div>
-            <div style="padding: 12px 20px; background: #fafbfc; border-top: 1px solid var(--bd); text-align: center;">
-                <p style="font-size: 12px; color: var(--mut); margin: 0;">
-                    Aperçu interactif sécurisé en lecture seule. Pour annoter ou imprimer, utilisez le bouton d'ouverture dans un nouvel onglet.
-                </p>
-            </div>
         </div>
     </div>
 

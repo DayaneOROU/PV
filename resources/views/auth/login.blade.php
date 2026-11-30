@@ -1,47 +1,65 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+<x-auth-shell page-title="Connexion" heading="Connexion">
+
+    {{-- Statut de session et erreurs globales affichés par la coquille --}}
+
+    <form method="POST" action="{{ route('login') }}" novalidate>
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        {{-- Adresse e-mail --}}
+        <div class="auth-field">
+            <label class="auth-label" for="email">Adresse e-mail</label>
+
+            <input id="email"
+                   class="auth-input"
+                   type="email"
+                   name="email"
+                   value="{{ old('email') }}"
+                   placeholder="votre@email.com"
+                   required
+                   autofocus
+                   autocomplete="username"
+                   aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                   @if ($errors->has('email')) aria-describedby="email-error" @endif>
+
+            @error('email')
+                <p class="auth-field-error" id="email-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        {{-- Mot de passe --}}
+        <div class="auth-field">
+            <label class="auth-label" for="password">Mot de passe</label>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+            <input id="password"
+                   class="auth-input"
+                   type="password"
+                   name="password"
+                   required
+                   autocomplete="current-password"
+                   aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                   @if ($errors->has('password')) aria-describedby="password-error" @endif>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            @error('password')
+                <p class="auth-field-error" id="password-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        {{-- Se souvenir de moi (+ lien existant conservé, aucune nouvelle route) --}}
+        <div class="auth-row is-split">
+            <label class="auth-check" for="remember_me">
+                <input id="remember_me" type="checkbox" name="remember">
+                <span>Se souvenir de moi</span>
             </label>
-        </div>
 
-        <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+                <a class="auth-link" href="{{ route('password.request') }}">
+                    Mot de passe oublié ?
                 </a>
             @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
         </div>
+
+        <button type="submit" class="auth-submit">Se connecter</button>
     </form>
-</x-guest-layout>
+
+</x-auth-shell>

@@ -11,7 +11,6 @@ use App\Models\Semestre;
 use App\Models\AnneeAcademique;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Jobs\ProcessOcrJob; 
 
@@ -161,14 +160,10 @@ public function store(Request $request)
 
     public function destroy(Pv $pv)
     {
-        // On supprime le fichier physique du serveur
-        if (Storage::disk('public')->exists($pv->fichier_path)) {
-            Storage::disk('public')->delete($pv->fichier_path);
-        }
-
-        // On supprime l'enregistrement en base de données (Soft Delete grâce au trait)
+        // Suppression douce : le fichier PDF est conservé pour permettre la restauration
+        // depuis la corbeille ; il n'est effacé du disque qu'à la suppression définitive.
         $pv->delete();
 
-        return redirect()->route('pvs.index')->with('success', 'Le PV a été supprimé avec succès.');
+        return redirect()->route('pvs.index')->with('success', 'Le PV a été déplacé dans la corbeille.');
     }
 }
